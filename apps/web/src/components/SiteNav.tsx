@@ -14,6 +14,9 @@ const TABS = [
   { href: "/contact", label: "Contact us" },
 ];
 
+/** Log in / create account — served on this domain (see next.config.ts). */
+const SIGN_IN_HREF = "/start";
+
 /** Sticky, dark, blurred marketing nav with a mobile menu. */
 export function SiteNav() {
   const pathname = usePathname();
@@ -45,12 +48,14 @@ export function SiteNav() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/contact"
+          {/* Plain <a>, not <Link>: /start is the product app, not a page of
+              this site, so it needs a full page load. */}
+          <a
+            href={SIGN_IN_HREF}
             className="hidden rounded-full bg-gold px-6 py-3 text-sm font-bold text-[#1a1206] transition-transform hover:-translate-y-0.5 sm:inline-block"
           >
             Sign in
-          </Link>
+          </a>
           <button
             type="button"
             aria-label="Menu"
@@ -75,6 +80,9 @@ export function SiteNav() {
               {t.label}
             </Link>
           ))}
+          <a href={SIGN_IN_HREF} className="py-2 text-sm font-bold text-gold">
+            Sign in
+          </a>
         </nav>
       )}
     </header>

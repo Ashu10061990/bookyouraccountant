@@ -1,9 +1,64 @@
 import type { NextConfig } from "next";
 
+/**
+ * Where the signed-in product (login, business / accountant / admin
+ * dashboards) is served from today. The marketing site owns the domain, so
+ * these paths are served through it and stay on bookyouraccountant.com.
+ * Override per environment with LEGACY_APP_ORIGIN.
+ */
+const APP_ORIGIN = (process.env.LEGACY_APP_ORIGIN ?? "https://accountant-on-call.web.app").replace(
+  /\/+$/,
+  "",
+);
+
+/** Every path the product app answers on. None of them is a marketing page. */
+const APP_PATHS = [
+  // screens
+  "/start",
+  "/signin",
+  "/accountants",
+  "/app",
+  "/choose-role",
+  "/business",
+  "/business/:path*",
+  "/accountant",
+  "/accountant/:path*",
+  "/admin",
+  "/admin/:path*",
+  // the app's own build output and static files
+  "/assets/:path*",
+  "/keiri-books.html",
+  "/keiri-full.png",
+  "/keiri-icon.png",
+  "/dash-overview.png",
+  "/dash-cash.png",
+  "/dash-pl.png",
+  "/dash-gst.png",
+  "/dash-expenses.png",
+  "/manifest.json",
+  "/favicon.png",
+  "/apple-touch-icon.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/icon.svg",
+];
+
 const config: NextConfig = {
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      // afterFiles: a real marketing page with the same path always wins.
+      afterFiles: APP_PATHS.map((source) => ({
+        source,
+        destination: `${APP_ORIGIN}${source}`,
+      })),
+      fallback: [],
+    };
+  },
 };
 
 // Deliberately no `transpilePackages` and no `experimental.extensionAlias`.
